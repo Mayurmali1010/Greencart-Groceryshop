@@ -3,8 +3,19 @@ node_modules/
 
 # Environment variables
 .env
+.env.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Multer uploaded images
+uploads/
 
 
-# Build files
-dist/
-build/
+
