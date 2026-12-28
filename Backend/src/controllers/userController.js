@@ -5,16 +5,62 @@ const bcrypt = require("bcryptjs");
 
 const GetAllUser = async (req, res) => {
   try {
-    const users = await User.find().sort({ updatedAt: -1 });
+    const currentPage = Math.max(1, Number(req.query.page) || 1);
+    const pageSize = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
+    const search = req.query.search || "";
 
-    if (users.length === 0) {
-      return successResponse(res, "No users found", []);
+    const skip = (currentPage - 1) * pageSize;
+
+    // Search filter
+    let filter = {};
+
+    if (search) {
+      filter = {
+        $or: [
+          { userName: { $regex: search, $options: "i" } },
+          { email: { $regex: search, $options: "i" } },
+        ],
+      };
     }
-    return successResponse(res, "All Users", users);
+
+    // Get total matching users
+    const totalUsers = await User.countDocuments(filter);
+
+    // Get searched and paginated users
+    const users = await User.find(filter)
+      .sort({ updatedAt: -1 })
+      .skip(skip)
+      .limit(pageSize);
+
+    return successResponse(res, "All Users", {
+      users,
+      pagination: {
+        totalUsers,
+        currentPage,
+        totalPages: Math.ceil(totalUsers / pageSize),
+        limit: pageSize,
+        hasNextPage: currentPage < Math.ceil(totalUsers / pageSize),
+        hasPrevPage: currentPage > 1,
+      },
+    });
+
   } catch (error) {
     return errorResponse(res, error.message);
   }
 };
+
+// const GetAllUser = async (req, res) => {
+//   try {
+//     const users = await User.find().sort({ updatedAt: -1 });
+
+//     if (users.length === 0) {
+//       return successResponse(res, "No users found", []);
+//     }
+//     return successResponse(res, "All Users", users);
+//   } catch (error) {
+//     return errorResponse(res, error.message);
+//   }
+// };
 
 // Get User By ID
 const GetUserById = async (req, res) => {

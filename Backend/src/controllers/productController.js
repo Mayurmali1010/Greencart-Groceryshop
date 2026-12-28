@@ -3,10 +3,15 @@ const { errorResponse, successResponse } = require("../utils/response");
 const { deleteImage } = require("../middlewares/multer");
 
 // Get all products
+
 const GetAllProducts = async (req, res) => {
   try {
-    const { search } = req.query;
+    const currentPage = Number(req.query.page) || 1;
+    const pageSize = Number(req.query.limit) || 10;
+    const search = req.query.search || "";
+    const skip = (currentPage - 1) * pageSize;
 
+    // Search filter
     let filter = {};
 
     if (search) {
@@ -19,17 +24,32 @@ const GetAllProducts = async (req, res) => {
       };
     }
 
-    const products = await Product.find(filter).sort({ updatedAt: -1 });
+    // Get total products
+    const totalProducts = await Product.countDocuments(filter);
 
-    if (products.length === 0) {
-      return successResponse(res, "No products found", []);
-    }
+    // Get paginated products
+    const products = await Product.find(filter)
+      .sort({ updatedAt: -1 })
+      .skip(skip)
+      .limit(pageSize);
 
-    return successResponse(res, "All Products", products);
+    return successResponse(res, "All Products", {
+      products,
+      pagination: {
+        totalProducts,
+        currentPage,
+        totalPages: Math.ceil(totalProducts / pageSize),
+        limit: pageSize,
+        hasNextPage: currentPage < Math.ceil(totalProducts / pageSize),
+        hasPrevPage: currentPage > 1,
+      },
+    });
+
   } catch (error) {
     return errorResponse(res, error.message);
   }
 };
+
 
 // Get product by ID
 const GetProductById = async (req, res) => {
