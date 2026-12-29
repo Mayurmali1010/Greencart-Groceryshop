@@ -3,7 +3,6 @@ const User = require("../models/userModel");
 const Cart = require("../models/cartModel");
 const { successResponse, errorResponse } = require("../utils/response");
 
-// Place a new order
 // Place Order
 const AddOrder = async (req, res) => {
   try {
