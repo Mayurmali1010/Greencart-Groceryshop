@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 const GetAllProduct = () => {
   // Original fetched data
   const [allProducts, setAllProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   // Search parameters synced with URL
   const [searchParams, setSearchParams] = useSearchParams();
@@ -39,21 +40,45 @@ const GetAllProduct = () => {
   // Sort State
   const [sortOption, setSortOption] = useState("Name, A to Z");
 
-
-  // Fetch all products
+  // Fetch all products (uses default high limit and handles paginated backend response)
   useEffect(() => {
+    let isMounted = true;
     window.scrollTo(0, 0);
-    api.get("/products")
-      .then((res) => {
-        let data = [];
-        if (res.data && Array.isArray(res.data.data)) {
-          data = res.data.data;
-        } else if (Array.isArray(res.data)) {
-          data = res.data;
+
+    const fetchAllProducts = async () => {
+      setLoading(true);
+      try {
+        const collected = [];
+        let page = 1;
+        let hasNextPage = true;
+
+        while (hasNextPage) {
+          const res = await api.get("/products", {
+            params: { page, limit: 100 },
+          });
+
+          const responseData = res.data?.data ?? res.data;
+          const pageProducts = Array.isArray(responseData)
+            ? responseData
+            : Array.isArray(responseData?.products)
+              ? responseData.products
+              : [];
+
+          collected.push(...pageProducts);
+
+          const pagination = responseData?.pagination;
+          if (pagination && pagination.hasNextPage) {
+            page += 1;
+          } else {
+            hasNextPage = false;
+          }
         }
-        setAllProducts(data);
-        if (data && data.length > 0) {
-          const maxP = Math.max(...data.map(p => p.finalPrice || p.price || 0));
+
+        if (!isMounted) return;
+
+        setAllProducts(collected);
+        if (collected.length > 0) {
+          const maxP = Math.max(...collected.map(p => p.finalPrice || p.price || 0));
           const roundedMax = Math.ceil(maxP / 100) * 100;
           // Ensuring minimum scale goes up to 10000
           const finalMax = Math.max(10000, roundedMax);
@@ -61,8 +86,23 @@ const GetAllProduct = () => {
           setPriceRange({ min: 0, max: finalMax });
           setPriceInput({ min: 0, max: finalMax });
         }
-      })
-      .catch((err) => console.error("Error fetching products:", err));
+      } catch (err) {
+        console.error("Error fetching products:", err);
+        if (isMounted) {
+          setAllProducts([]);
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchAllProducts();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const addToCart = async (product) => {
@@ -141,7 +181,7 @@ const GetAllProduct = () => {
   const handleCategoryChange = (cat) => {
     setSelectedCategories(prev =>
       prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat]
-    );  
+    );
   };
 
   const handleRatingChange = (rating) => {
@@ -151,12 +191,12 @@ const GetAllProduct = () => {
   };
 
   const handlePriceDrag = (e) => {
-    const val = parseInt(e.target.value);
+    const val = parseInt(e.target.value, 10);
     setPriceInput(prev => ({ ...prev, max: val }));
   };
 
   const handlePriceRelease = (e) => {
-    const val = parseInt(e.target.value);
+    const val = parseInt(e.target.value, 10);
     setPriceRange(prev => ({ ...prev, max: val }));
   };
 
@@ -261,7 +301,11 @@ const GetAllProduct = () => {
           <div className="gc-top-bar">
             <div className="gc-top-left">
               <i className="fa-solid fa-border-all gc-grid-icon"></i>
-              <span className="gc-product-count">There are {filteredProducts.length} products.</span>
+              <span className="gc-product-count">
+                {loading
+                  ? "Loading products..."
+                  : `There are ${filteredProducts.length} products.`}
+              </span>
             </div>
 
             <div className="gc-top-right">
@@ -280,7 +324,13 @@ const GetAllProduct = () => {
           </div>
 
           {/* Grid */}
-          {filteredProducts.length === 0 ? (
+          {loading ? (
+            <div className="gc-no-results">
+              <div className="gc-no-results-icon">📦</div>
+              <h3>Loading products...</h3>
+              <p>Please wait while we fetch fresh products.</p>
+            </div>
+          ) : filteredProducts.length === 0 ? (
             <div className="gc-no-results">
               <div className="gc-no-results-icon">🛒</div>
               <h3>No products found</h3>
@@ -305,7 +355,7 @@ const GetAllProduct = () => {
           ) : (
             <div className="gc-grid">
               {filteredProducts.map(product => {
-                const isLoading = loadingPid === product.pid;
+                const isLoading = loadingPid === (product._id || product.pid);
                 const discount = product.discountPercent > 0 ? product.discountPercent : null;
 
                 return (

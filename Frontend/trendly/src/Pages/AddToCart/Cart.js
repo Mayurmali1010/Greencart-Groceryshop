@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import { jwtDecode } from "jwt-decode";
 import "../../Assets/style/Cart.css";
@@ -110,6 +110,16 @@ function CartPage() {
     city: "",
     pincode: ""
   });
+  const [shippingErrors, setShippingErrors] = useState({
+    address: false,
+    city: false,
+    pincode: false
+  });
+
+  const shippingSectionRef = useRef(null);
+  const addressInputRef = useRef(null);
+  const cityInputRef = useRef(null);
+  const pincodeInputRef = useRef(null);
 
   // ── Load cart from API
   const loadCart = useCallback(async () => {
@@ -198,17 +208,52 @@ function CartPage() {
     }
   };
 
+  const handleShippingChange = (field, value) => {
+    setShippingAddress((prev) => ({ ...prev, [field]: value }));
+    if (shippingErrors[field] && value.trim()) {
+      setShippingErrors((prev) => ({ ...prev, [field]: false }));
+    }
+  };
+
   const handlePlaceOrder = async () => {
     if (!uid || items.length === 0) return;
 
-    if (!shippingAddress.address || !shippingAddress.city || !shippingAddress.pincode) {
+    const trimmedShipping = {
+      address: shippingAddress.address.trim(),
+      city: shippingAddress.city.trim(),
+      pincode: shippingAddress.pincode.trim(),
+    };
+
+    const errors = {
+      address: !trimmedShipping.address,
+      city: !trimmedShipping.city,
+      pincode: !trimmedShipping.pincode,
+    };
+
+    if (errors.address || errors.city || errors.pincode) {
+      setShippingErrors(errors);
       toast.warning("Please fill in all shipping details.");
+
+      shippingSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+
+      const firstMissingRef = errors.address
+        ? addressInputRef
+        : errors.city
+          ? cityInputRef
+          : pincodeInputRef;
+
+      setTimeout(() => {
+        firstMissingRef.current?.focus({ preventScroll: true });
+      }, 250);
       return;
     }
 
     try {
       await api.post("/order/add", {
-        shippingAddress: shippingAddress,
+        shippingAddress: trimmedShipping,
         paymentMethod: payMethod === "card" ? "Card" : payMethod.toUpperCase()
       });
 
@@ -355,47 +400,50 @@ function CartPage() {
             </div>
 
             {/* Shipping Details */}
-            <div className="gc-summary-card">
+            <div className="gc-summary-card" ref={shippingSectionRef}>
               <p className="gc-summary-label">📍 Shipping Details</p>
               <div className="gc-shipping-form">
 
-                <div className="gc-ship-input-group">
+                <div className={`gc-ship-input-group${shippingErrors.address ? " error" : ""}`}>
                   <div className="gc-ship-input-icon">
                     <i className="fa-solid fa-location-dot"></i>
                   </div>
                   <input
+                    ref={addressInputRef}
                     type="text"
                     placeholder="Street Address, Area"
                     className="gc-ship-input"
                     value={shippingAddress.address}
-                    onChange={(e) => setShippingAddress({ ...shippingAddress, address: e.target.value })}
+                    onChange={(e) => handleShippingChange("address", e.target.value)}
                   />
                 </div>
 
                 <div className="gc-ship-row">
-                  <div className="gc-ship-input-group">
+                  <div className={`gc-ship-input-group${shippingErrors.city ? " error" : ""}`}>
                     <div className="gc-ship-input-icon">
                       <i className="fa-solid fa-city"></i>
                     </div>
                     <input
+                      ref={cityInputRef}
                       type="text"
                       placeholder="City"
                       className="gc-ship-input"
                       value={shippingAddress.city}
-                      onChange={(e) => setShippingAddress({ ...shippingAddress, city: e.target.value })}
+                      onChange={(e) => handleShippingChange("city", e.target.value)}
                     />
                   </div>
 
-                  <div className="gc-ship-input-group">
+                  <div className={`gc-ship-input-group${shippingErrors.pincode ? " error" : ""}`}>
                     <div className="gc-ship-input-icon">
                       <i className="fa-solid fa-map-pin"></i>
                     </div>
                     <input
+                      ref={pincodeInputRef}
                       type="text"
                       placeholder="Pincode"
                       className="gc-ship-input"
                       value={shippingAddress.pincode}
-                      onChange={(e) => setShippingAddress({ ...shippingAddress, pincode: e.target.value })}
+                      onChange={(e) => handleShippingChange("pincode", e.target.value)}
                     />
                   </div>
                 </div>

@@ -718,6 +718,16 @@
     background: #fff;
 }
 
+.gc-ship-input-group.error {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, .15);
+    background: #fff5f5;
+}
+
+.gc-ship-input-group.error .gc-ship-input-icon {
+    color: var(--red);
+}
+
 .gc-ship-input-icon {
     width: 48px;
     padding-left: 8px;

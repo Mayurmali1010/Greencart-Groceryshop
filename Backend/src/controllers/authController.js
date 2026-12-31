@@ -1,7 +1,7 @@
 const User = require("../models/userModel");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const {successResponse,errorResponse} = require("../utils/response");
+const { successResponse, errorResponse } = require("../utils/response");
 
 const Register = async (req, res) => {
   try {
@@ -121,11 +121,11 @@ const Login = async (req, res) => {
 
     // Generate JWT token
     const token = jwt.sign(
-      { 
+      {
         id: user._id,
-        username : user.userName,
-        email : user.email,
-        role:  user.role
+        username: user.userName,
+        email: user.email,
+        role: user.role
       },
       process.env.JWT_SECRET,
       { expiresIn: "1d" }

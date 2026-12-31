@@ -24,28 +24,40 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const loginValue = formData.loginId.trim().toLowerCase();
+    if (!loginValue || !formData.password) {
+      toast.error("Login and password are required");
+      return;
+    }
+
     setLoading(true);
 
     try {
       const res = await api.post("/auth/login", {
-        username: formData.loginId,
-        email: formData.loginId,
+        login: loginValue,
         password: formData.password,
       });
 
-      const data = res.data;
+      const payload = res.data?.data;
+      const token = payload?.token;
+      const user = payload?.user;
+
+      if (!token) {
+        throw new Error("Token missing in login response");
+      }
 
       // Save token & user info
-      localStorage.setItem("token", data.token);
-      if (data.user) {
-        localStorage.setItem("username", data.user.username || "");
-        localStorage.setItem("email", data.user.email || "");
+      localStorage.setItem("token", token);
+      if (user) {
+        localStorage.setItem("username", user.userName || "");
+        localStorage.setItem("email", user.email || "");
       }
 
       // Decode token for role routing
-      const decoded = jwtDecode(data.token);
+      const decoded = jwtDecode(token);
 
-      toast.success("Login successful");
+      toast.success(res.data?.message || "Login successful");
 
       setTimeout(() => {
         if (decoded.role === "admin") {
@@ -59,6 +71,7 @@ const Login = () => {
       const errorMsg =
         error.response?.data?.message ||
         error.response?.data?.error ||
+        error.message ||
         "Invalid credentials";
       toast.error(errorMsg);
     } finally {

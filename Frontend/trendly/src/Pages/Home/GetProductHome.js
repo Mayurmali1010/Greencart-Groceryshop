@@ -5,21 +5,63 @@ import { toast } from "react-toastify";
 
 const GetProductHome = () => {
   const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [loadingPid, setLoadingPid] = useState(null);
   const navigate = useNavigate();
 
-  // ── Fetch all products
+  // ── Fetch all products (handles paginated backend response)
   useEffect(() => {
-    api
-      .get("/products")
-      .then((res) => {
-        if (res.data && Array.isArray(res.data.data)) {
-          setProducts(res.data.data);
-        } else if (Array.isArray(res.data)) {
-          setProducts(res.data);
+    let isMounted = true;
+
+    const fetchHomeProducts = async () => {
+      setLoading(true);
+      try {
+        const collected = [];
+        let page = 1;
+        let hasNextPage = true;
+
+        while (hasNextPage) {
+          const res = await api.get("/products", {
+            params: { page, limit: 100 },
+          });
+
+          const responseData = res.data?.data ?? res.data;
+          const pageProducts = Array.isArray(responseData)
+            ? responseData
+            : Array.isArray(responseData?.products)
+              ? responseData.products
+              : [];
+
+          collected.push(...pageProducts);
+
+          const pagination = responseData?.pagination;
+          if (pagination && pagination.hasNextPage) {
+            page += 1;
+          } else {
+            hasNextPage = false;
+          }
         }
-      })
-      .catch((err) => console.error("Error fetching products:", err));
+
+        if (isMounted) {
+          setProducts(collected);
+        }
+      } catch (err) {
+        console.error("Error fetching products:", err);
+        if (isMounted) {
+          setProducts([]);
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchHomeProducts();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // ── Add to cart
@@ -48,19 +90,43 @@ const GetProductHome = () => {
     }
   };
 
-  // Define the specific categories to show on the Home page
-  const allowedCategories = ["Dairy", "Grains", "Snacks", "Vegetables"];
+  // Define the specific categories to show on the Home page (in display order)
+  const homeCategoryOrder = [
+    "Fruits",
+    "Vegetables",
+    "Dairy",
+    "Snacks",
+    "Bakery",
+    "Beverages",
+    "Grains & Pulses",
+    "Oil & Ghee",
+  ];
+
+  // Map stored product categories to Home display sections (other categories are excluded)
+  const getHomeCategory = (category) => {
+    if (
+      category === "Grains" ||
+      category === "Pulses" ||
+      category === "Grains & Pulses"
+    ) {
+      return "Grains & Pulses";
+    }
+    return homeCategoryOrder.includes(category) ? category : null;
+  };
 
   // Group products by category
   const productsByCategory = products.reduce((acc, product) => {
-    const cat = product.category || "Uncategorized";
-    // Show only the requested categories
-    if (allowedCategories.includes(cat)) {
-      if (!acc[cat]) acc[cat] = [];
-      acc[cat].push(product);
+    const homeCategory = getHomeCategory(product.category);
+    if (homeCategory) {
+      if (!acc[homeCategory]) acc[homeCategory] = [];
+      acc[homeCategory].push(product);
     }
     return acc;
   }, {});
+
+  const orderedCategoryEntries = homeCategoryOrder
+    .filter((cat) => productsByCategory[cat]?.length > 0)
+    .map((cat) => [cat, productsByCategory[cat]]);
 
   return (
     <>
@@ -125,7 +191,7 @@ const GetProductHome = () => {
           padding: "0 24px 60px",
         }}
       >
-        {Object.entries(productsByCategory).map(([category, catProducts]) => (
+        {orderedCategoryEntries.map(([category, catProducts]) => (
           <CategoryRow
             key={category}
             category={category}
@@ -136,7 +202,7 @@ const GetProductHome = () => {
           />
         ))}
 
-        {products.length === 0 && (
+        {loading && (
           <div
             style={{
               textAlign: "center",
@@ -147,6 +213,21 @@ const GetProductHome = () => {
             <div style={{ fontSize: "48px", marginBottom: "16px" }}>📦</div>
             <h3 style={{ color: "#374151", marginBottom: "8px" }}>
               Loading products...
+            </h3>
+          </div>
+        )}
+
+        {!loading && orderedCategoryEntries.length === 0 && (
+          <div
+            style={{
+              textAlign: "center",
+              padding: "80px 20px",
+              color: "#6b7280",
+            }}
+          >
+            <div style={{ fontSize: "48px", marginBottom: "16px" }}>🛒</div>
+            <h3 style={{ color: "#374151", marginBottom: "8px" }}>
+              No products available
             </h3>
           </div>
         )}
@@ -247,7 +328,7 @@ const CategoryRow = ({
           }}
         >
           {products.map((product) => {
-            const isLoading = loadingPid === product.pid;
+            const isLoading = loadingPid === (product._id || product.pid);
             const discount =
               product.discountPercent > 0 ? product.discountPercent : null;
 

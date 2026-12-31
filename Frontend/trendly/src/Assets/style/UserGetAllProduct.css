@@ -418,8 +418,8 @@
 ════════════════════════════════════════════ */
 .gc-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 24px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
 }
 
 /* ════════════════════════════════════════════
@@ -845,6 +845,12 @@
 /* ════════════════════════════════════════════
    RESPONSIVE
 ════════════════════════════════════════════ */
+@media (max-width: 1100px) {
+    .gc-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 768px) {
     .gc-trust-strip {
         padding: 0;
@@ -918,6 +924,11 @@
     border-radius: var(--radius-lg);
     padding: 24px;
     height: fit-content;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    position: sticky;
+    top: 90px;
+    align-self: flex-start;
     box-shadow: var(--shadow-card);
 }
 
@@ -1204,6 +1215,9 @@
 
     .gc-sidebar {
         width: 100%;
+        position: static;
+        max-height: none;
+        overflow-y: visible;
     }
 }
 
