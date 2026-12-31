@@ -52,7 +52,7 @@
   width: 1200px;
   max-width: 98vw;
   max-height: 94vh;
-  overflow: hidden;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   background: var(--surface);
@@ -404,5 +404,47 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .modal-container {
+    width: 100%;
+    max-height: 100dvh;
+    border-radius: 16px 16px 0 0;
+    margin-top: auto;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .field-group.span-2 {
+    grid-column: span 1;
+  }
+
+  .modal-header-bar,
+  .modal-body-wrap,
+  .modal-footer-bar {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-footer-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .modal-footer-actions {
+    width: 100%;
+  }
+
+  .btn-clear,
+  .btn-save {
+    flex: 1;
+    justify-content: center;
   }
 }

@@ -775,9 +775,11 @@
 @media (max-width: 900px) {
     .gc-cart-wrap {
         flex-direction: column;
+        align-items: stretch;
         margin: 20px auto;
     }
 
+    .gc-cart-left,
     .gc-cart-right {
         width: 100%;
     }
@@ -809,14 +811,26 @@
     .gc-ci-remove {
         grid-column: 2;
         justify-self: end;
-        margin-top: -8px;
+    }
+
+    .gc-cart-wrap {
+        padding: 0 14px;
+    }
+
+    .gc-cart-hero {
+        padding: 24px 0 20px;
     }
 
     .gc-cart-hero-inner {
         padding: 0 16px;
     }
 
-    .gc-cart-wrap {
-        padding: 0 14px;
+    .gc-summary-card {
+        padding: 16px;
+    }
+
+    .gc-ship-row {
+        flex-direction: column;
+        gap: 12px;
     }
 }

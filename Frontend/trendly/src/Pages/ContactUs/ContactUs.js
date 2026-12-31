@@ -14,10 +14,10 @@ export default function ContactUs() {
   };
 
   return (
-    <div className="container-fluid p-5 bg-light">
-      <div className="row shadow rounded overflow-hidden">
+    <div className="container-fluid p-2 p-sm-3 p-md-5 bg-light">
+      <div className="row shadow rounded overflow-hidden mx-0">
         {/* Left Form */}
-        <div className="col-md-6 bg-white p-5">
+        <div className="col-md-6 bg-white p-3 p-sm-4 p-md-5">
           <h2 className="text-center text-success mb-2 fw-bold">
             How Can We Help You Today?
           </h2>
@@ -67,11 +67,12 @@ export default function ContactUs() {
         </div>
 
         {/* Right Map */}
-        <div className="col-md-6 p-0">
+        <div className="col-md-6 p-0" style={{ minHeight: "320px" }}>
           <iframe
             title="Google Map - India"
             width="100%"
             height="100%"
+            style={{ minHeight: "320px", border: 0, display: "block" }}
             className="map-frame"
             src="https://maps.google.com/maps?q=India&t=&z=5&ie=UTF8&iwloc=&output=embed"
             allowFullScreen=""

@@ -49,6 +49,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
   margin-bottom: 28px;
 }
 
@@ -75,11 +77,13 @@
   display: flex;
   gap: 10px;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .ap-srch {
   gap: 7px;
   display: inline-flex;
+  max-width: 100%;
 }
 
 .serch-btn {
@@ -144,6 +148,22 @@
   border: 1px solid var(--border);
   overflow: hidden;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+  .ap-page-header {
+    align-items: stretch;
+  }
+
+  .ap-srch {
+    width: 100%;
+  }
+
+  .ap-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
 }
 
 /* ========== TABLE ========== */

@@ -31,36 +31,73 @@ const Dashboard = () => {
     setError(null);
 
     try {
+      const fetchAllProducts = async () => {
+        const collected = [];
+        let page = 1;
+        let hasNextPage = true;
+        let totalCount = null;
+
+        while (hasNextPage) {
+          const res = await api.get("/products", {
+            params: { page, limit: 100 },
+          });
+          const payload = res.data?.data ?? res.data;
+          const pageItems = Array.isArray(payload)
+            ? payload
+            : Array.isArray(payload?.products)
+              ? payload.products
+              : [];
+
+          collected.push(...pageItems);
+
+          if (payload?.pagination?.totalProducts !== undefined) {
+            totalCount = Number(payload.pagination.totalProducts);
+          }
+
+          if (payload?.pagination?.hasNextPage) {
+            page += 1;
+          } else {
+            hasNextPage = false;
+          }
+        }
+
+        return {
+          products: collected,
+          totalProducts: totalCount !== null ? totalCount : collected.length,
+        };
+      };
+
       const [usersRes, productsRes, ordersRes] = await Promise.allSettled([
-        api.get("/users"),
-        api.get("/products"),
+        api.get("/users", { params: { page: 1, limit: 10 } }),
+        fetchAllProducts(),
         api.get("/order"),
       ]);
 
-      let usersList = [];
+      let totalUsersCount = 0;
       let productsList = [];
+      let totalProductsCount = 0;
       let ordersList = [];
 
       // Extract Users
       if (usersRes.status === "fulfilled" && usersRes.value?.data) {
-        const data = usersRes.value.data;
-        usersList = Array.isArray(data.data)
-          ? data.data
-          : Array.isArray(data)
-            ? data
+        const payload = usersRes.value.data?.data ?? usersRes.value.data;
+        const usersList = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.users)
+            ? payload.users
             : [];
+        totalUsersCount =
+          payload?.pagination?.totalUsers !== undefined
+            ? Number(payload.pagination.totalUsers)
+            : usersList.length;
       } else if (usersRes.status === "rejected") {
         console.warn("Failed to fetch users:", usersRes.reason);
       }
 
       // Extract Products
-      if (productsRes.status === "fulfilled" && productsRes.value?.data) {
-        const data = productsRes.value.data;
-        productsList = Array.isArray(data.data)
-          ? data.data
-          : Array.isArray(data)
-            ? data
-            : [];
+      if (productsRes.status === "fulfilled" && productsRes.value) {
+        productsList = productsRes.value.products || [];
+        totalProductsCount = productsRes.value.totalProducts ?? productsList.length;
       } else if (productsRes.status === "rejected") {
         console.warn("Failed to fetch products:", productsRes.reason);
       }
@@ -133,8 +170,8 @@ const Dashboard = () => {
       });
 
       setStats({
-        totalUsers: usersList.length,
-        totalProducts: productsList.length,
+        totalUsers: totalUsersCount,
+        totalProducts: totalProductsCount,
         totalOrders: sortedOrders.length,
         totalRevenue: revenue,
         pendingOrders: pending,

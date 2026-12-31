@@ -272,3 +272,26 @@
 .dropdown-item.logout i {
   color: #f87171;
 }
+
+@media (max-width: 576px) {
+  .ap-hd {
+    padding: 0 12px;
+    gap: 10px;
+  }
+
+  .ap-profile-dropdown {
+    right: 12px;
+    max-width: calc(100vw - 24px);
+  }
+}
+
+@media (max-width: 480px) {
+  .ap-chip {
+    padding: 4px;
+  }
+
+  .ap-chip-info,
+  .ap-chip .arrow {
+    display: none;
+  }
+}

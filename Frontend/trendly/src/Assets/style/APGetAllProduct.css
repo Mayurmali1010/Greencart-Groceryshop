@@ -49,6 +49,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
   margin-bottom: 28px;
 }
 
@@ -75,12 +77,13 @@
   display: flex;
   gap: 10px;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .ap-srch {
   gap: 7px;
-
   display: inline-flex;
+  max-width: 100%;
 }
 
 .serch-btn {
@@ -678,4 +681,41 @@
 
 .ap-limit-btn:hover {
   border-color: #aaa;
+}
+
+.ap-table-wrap {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+  .ap-page-header {
+    align-items: stretch;
+  }
+
+  .ap-srch {
+    width: 100%;
+  }
+
+  .ap-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .ap-pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ap-pg-btn {
+    padding: 8px 12px;
+    font-size: 12.5px;
+  }
+
+  .ap-add-btn {
+    padding: 9px 14px;
+    font-size: 12.5px;
+  }
 }

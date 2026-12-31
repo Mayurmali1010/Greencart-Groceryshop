@@ -181,16 +181,55 @@ const GetProductHome = () => {
           transform: translateY(-5px);
           box-shadow: 0 12px 32px rgba(0,0,0,0.12);
         }
+        .home-products-wrap {
+          max-width: 1200px;
+          margin: 40px auto;
+          padding: 0 24px 60px;
+        }
+        .home-cat-title {
+          margin: 0;
+          font-size: 28px;
+          font-weight: 800;
+          color: #111827;
+          text-transform: capitalize;
+        }
+        .scroll-btn-left {
+          left: -22px;
+        }
+        .scroll-btn-right {
+          right: -22px;
+        }
+        @media (max-width: 768px) {
+          .home-products-wrap {
+            margin: 24px auto;
+            padding: 0 14px 44px;
+          }
+          .home-cat-title {
+            font-size: 22px;
+          }
+          .scroll-btn {
+            width: 36px;
+            height: 36px;
+          }
+          .scroll-btn-left {
+            left: 4px;
+          }
+          .scroll-btn-right {
+            right: 4px;
+          }
+        }
+        @media (max-width: 480px) {
+          .product-card {
+            flex: 0 0 205px;
+          }
+          .home-cat-title {
+            font-size: 19px;
+          }
+        }
       `}</style>
 
       {/* ── Products Section ── */}
-      <div
-        style={{
-          maxWidth: "1200px",
-          margin: "40px auto",
-          padding: "0 24px 60px",
-        }}
-      >
+      <div className="home-products-wrap">
         {orderedCategoryEntries.map(([category, catProducts]) => (
           <CategoryRow
             key={category}
@@ -266,15 +305,7 @@ const CategoryRow = ({
           marginBottom: "20px",
         }}
       >
-        <h2
-          style={{
-            margin: 0,
-            fontSize: "28px",
-            fontWeight: "800",
-            color: "#111827",
-            textTransform: "capitalize",
-          }}
-        >
+        <h2 className="home-cat-title">
           {category}
         </h2>
         <button
@@ -305,8 +336,8 @@ const CategoryRow = ({
         {/* Left Arrow */}
         <button
           onClick={() => scroll("left")}
-          className="scroll-btn"
-          style={{ left: "-22px" }}
+          className="scroll-btn scroll-btn-left"
+          aria-label={`Scroll ${category} left`}
         >
           <i
             className="fa-solid fa-chevron-left"
@@ -554,8 +585,8 @@ const CategoryRow = ({
         {/* Right Arrow */}
         <button
           onClick={() => scroll("right")}
-          className="scroll-btn"
-          style={{ right: "-22px" }}
+          className="scroll-btn scroll-btn-right"
+          aria-label={`Scroll ${category} right`}
         >
           <i
             className="fa-solid fa-chevron-right"

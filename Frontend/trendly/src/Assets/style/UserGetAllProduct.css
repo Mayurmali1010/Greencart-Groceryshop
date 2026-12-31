@@ -903,6 +903,12 @@
     }
 }
 
+@media (max-width: 374px) {
+    .gc-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* ════════════════════════════════════════════
    PRODUCT CATALOG LAYOUT & SIDEBAR STYLES
    (Appended to support UserGetAllProduct layout)
@@ -1210,7 +1216,8 @@
 @media (max-width: 992px) {
     .gc-search-layout {
         flex-direction: column;
-        gap: 24px;
+        gap: 20px;
+        padding: 0 16px 60px;
     }
 
     .gc-sidebar {
@@ -1222,9 +1229,22 @@
 }
 
 @media (max-width: 576px) {
+    .gc-search-layout {
+        padding: 0 12px 48px;
+    }
+
+    .gc-sidebar {
+        padding: 16px;
+    }
+
     .gc-top-bar {
         flex-direction: column;
         align-items: stretch;
+        padding: 12px 16px;
+    }
+
+    .gc-top-right {
+        justify-content: space-between;
     }
 
     .gc-filter-search {

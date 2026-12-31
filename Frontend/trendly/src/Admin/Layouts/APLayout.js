@@ -5,16 +5,33 @@ import "../../Assets/style/APLayout.css";
 import { Outlet } from "react-router-dom";
 
 function AdminPanel() {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth > 991 : true
+  );
 
   const toggleSidebar = () => {
-    setOpen(!open);
+    setOpen((prev) => !prev);
+  };
+
+  const closeMobileSidebar = () => {
+    if (typeof window !== "undefined" && window.innerWidth <= 991) {
+      setOpen(false);
+    }
   };
 
   return (
     <>
+      {/* Mobile Sidebar Backdrop */}
+      {open && (
+        <div
+          className="ap-sb-overlay"
+          onClick={() => setOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar */}
-      <APSidebar open={open} />
+      <APSidebar open={open} onNavigate={closeMobileSidebar} />
 
       {/* Header */}
       <APHeader open={open} toggle={toggleSidebar} />

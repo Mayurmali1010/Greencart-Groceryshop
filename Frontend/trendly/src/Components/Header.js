@@ -107,6 +107,42 @@ const Header = ({ cartCount = 0 }) => {
 
         {/* ── Nav links ── */}
         <nav className={`gc-nav${mobileMenuOpen ? " open" : ""}`} aria-label="Main navigation">
+          {/* Mobile-only search */}
+          <div className="gc-mobile-search">
+            <input
+              type="search"
+              placeholder="Search fresh products…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  if (searchQuery.trim()) {
+                    nav(`/search?query=${encodeURIComponent(searchQuery.trim())}`);
+                  } else {
+                    nav(`/products`);
+                  }
+                  setMobileMenuOpen(false);
+                }
+              }}
+              aria-label="Search products"
+            />
+            <button
+              type="button"
+              className="gc-mobile-search-btn"
+              aria-label="Submit search"
+              onClick={() => {
+                if (searchQuery.trim()) {
+                  nav(`/search?query=${encodeURIComponent(searchQuery.trim())}`);
+                } else {
+                  nav(`/products`);
+                }
+                setMobileMenuOpen(false);
+              }}
+            >
+              <i className="fa-solid fa-magnifying-glass"></i>
+            </button>
+          </div>
+
           <ul>
             {navLinks.map(({ to, label }) => (
               <li key={to}>
@@ -121,11 +157,6 @@ const Header = ({ cartCount = 0 }) => {
             ))}
           </ul>
 
-          {/* Mobile-only actions */}
-          <div className="gc-mobile-actions">
-            <button className="gc-mobile-auth-btn" onClick={() => nav("/login")}>Login</button>
-            <button className="gc-mobile-auth-btn primary" onClick={() => nav("/signup")}>Sign Up</button>
-          </div>
         </nav>
 
         {/* ── Search bar ── */}

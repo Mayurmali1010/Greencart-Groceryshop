@@ -169,3 +169,17 @@
 .ap-sb.closed .ap-group-lbl {
   display: none;
 }
+
+@media (max-width: 991px) {
+  .ap-sb {
+    width: 260px;
+    z-index: 1050;
+    transform: translateX(0);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .ap-sb.closed {
+    width: 260px;
+    transform: translateX(-100%);
+  }
+}

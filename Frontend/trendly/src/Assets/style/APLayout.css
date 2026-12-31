@@ -40,3 +40,37 @@ body {
   left: var(--sw-closed);
   width: calc(100% - var(--sw-closed));
 }
+
+.ap-sb-overlay {
+  display: none;
+}
+
+@media (max-width: 991px) {
+  .ap-shell,
+  .ap-shell.full {
+    margin-left: 0;
+    padding: calc(var(--hh) + 18px) 16px 24px;
+  }
+
+  .ap-hd,
+  .ap-hd.wide {
+    left: 0;
+    width: 100%;
+  }
+
+  .ap-sb-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 1040;
+  }
+}
+
+@media (max-width: 576px) {
+  .ap-shell,
+  .ap-shell.full {
+    padding: calc(var(--hh) + 14px) 12px 20px;
+  }
+}

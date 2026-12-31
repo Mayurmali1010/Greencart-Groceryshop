@@ -28,8 +28,7 @@
 ════════════════════════════════════════════ */
 .gc-header {
   position: sticky;
-  top: 10px;
-  /* below topbar */
+  top: 0;
   left: 0;
   right: 0;
   z-index: 1000;
@@ -693,15 +692,55 @@
   }
 }
 
+.gc-mobile-search {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .gc-header {
-    padding: 0 16px;
+    padding: 0 14px;
     height: 62px;
+    gap: 10px;
   }
 
-  /* Search hidden on mobile (inside nav) */
+  /* Search hidden in top bar on mobile (shown inside nav drawer) */
   .gc-search {
     display: none;
+  }
+
+  .gc-mobile-search {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--g50);
+    padding: 4px 6px 4px 12px;
+    margin-bottom: 12px;
+  }
+
+  .gc-mobile-search input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .gc-mobile-search-btn {
+    border: none;
+    background: var(--g600);
+    color: #fff;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
   }
 
   /* Hamburger visible */
@@ -712,20 +751,25 @@
   /* Mobile nav */
   .gc-nav {
     position: fixed;
-    top: 96px;
-    /* topbar + header */
+    top: 62px;
     left: 0;
     right: 0;
     background: #fff;
     border-bottom: 1.5px solid var(--border);
     flex-direction: column;
-    padding: 16px 20px 20px;
+    padding: 16px 16px 20px;
     box-shadow: 0 20px 40px rgba(0, 0, 0, .08);
-    transform: translateY(-110%);
+    transform: translateY(-120%);
     opacity: 0;
     pointer-events: none;
     transition: transform .3s cubic-bezier(.4, 0, .2, 1), opacity .25s ease;
     z-index: 999;
+    max-height: calc(100vh - 62px);
+    overflow-y: auto;
+  }
+
+  .gc-dropdown {
+    max-width: calc(100vw - 24px);
   }
 
   .gc-nav.open {

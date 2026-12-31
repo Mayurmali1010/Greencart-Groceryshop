@@ -158,7 +158,7 @@ const MyOrders = () => {
                                     </svg>
                                     Order Items ({order.items.length})
                                 </h4>
-                                <div className="items-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1rem' }}>
+                                <div className="items-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: '1rem' }}>
                                     {order.items.map((item, idx) => (
                                         <div key={idx} className="item-row" style={{ background: '#f8fafc', padding: '1rem', borderRadius: '0.75rem', border: '1px solid #f1f5f9' }}>
                                             <div className="item-img">

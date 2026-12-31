@@ -15,7 +15,7 @@ const Footer = () => {
       <div className="footer-content">
         {/* Contact Info Section */}
         <div className="footer-section">
-          <h2 className="footer-heading">Groco</h2>
+          <h2 className="footer-heading">GreenCart</h2>
           <h3 className="footer-subheading">Contact Info</h3>
           <p className="footer-text">
             Feel Free To Follow Us On Our Social Media Handlers All The Links Are Given Below.
@@ -38,7 +38,7 @@ const Footer = () => {
 
           <div className="contact-item">
             <i className="fas fa-map-marker-alt footer-icon"></i>
-            <span>Pune, India - 400104</span>
+            <span>Rajkot, India - 360003</span>
           </div>
 
           <div className="social-icons">
@@ -129,7 +129,7 @@ const Footer = () => {
 
       {/* Copyright Section */}
       <div className="copyright">
-        <p>© 2026 Trendly E-Commerce | All Rights Reserved | Created By Cyber Warriors</p>
+        <p>© 2026 Trendly E-Commerce | All Rights Reserved | Created By Mayur Chauhan</p>
       </div>
     </footer>
   );
